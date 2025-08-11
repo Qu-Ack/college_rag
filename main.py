@@ -1,8 +1,10 @@
 from os import listdir
 from os.path import isfile, join
-import pymupdf
-import chunks
 
+import chunks
+from embedding import embedDocuments, embedQuery
+from input import process_input_files
+import rag
 
 PROJECT_PATH="/home/quack/rag/college_cacs_rules"
 
@@ -10,22 +12,35 @@ input_path = join(PROJECT_PATH, "input")
 
 onlyfiles = [join(input_path, f) for f in listdir(input_path) if isfile(join(input_path, f))]
 
-print(onlyfiles)
+query = "who can be a president?"
 
-for file in onlyfiles:
-    doc = pymupdf.open(file)
-    for page in doc:
-        page_object = page.get_textpage()
-        text = page_object.extractText()
-        chunks.split_text_into_paragraphs(text)
+def rag_process():
+    process_input_files(onlyfiles)
+    document_embeddings = embedDocuments(chunks.documents)
+    query_embedding = embedQuery(query)
+    results = rag.find_top_k_similar(query_embedding, document_embeddings)
+    for res in results:
+        chunk_id = res["chunk_id"]
+        score = res["similarity_score"]
+        print(f"{chunk_id} has similarity score {score}")
 
 
-for document in chunks.documents:
-    print('\n')
-    print('\n')
-    print(document)
-    print('------------------------------------------')
-    print('------------------------------------------')
+
+
+
+
+rag_process()
+
+
+
+
+
+
+
+
+
+
+
 
 
 
