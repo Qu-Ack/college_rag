@@ -1,6 +1,7 @@
 from os import listdir
 from os.path import isfile, join
 import pymupdf
+import chunks
 
 
 PROJECT_PATH="/home/quack/rag/college_cacs_rules"
@@ -16,7 +17,18 @@ for file in onlyfiles:
     for page in doc:
         page_object = page.get_textpage()
         text = page_object.extractText()
-        print(text)
+        chunks.split_text_into_paragraphs(text)
+
+
+for document in chunks.documents:
+    print('\n')
+    print('\n')
+    print(document)
+    print('------------------------------------------')
+    print('------------------------------------------')
+
+
+
 
 
 
